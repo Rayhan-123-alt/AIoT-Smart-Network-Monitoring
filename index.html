@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AIoT Smart Network Monitoring</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/style.css">
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+</head>
+  <body>
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-spinner"></div>
+      <p>Connecting to Server Monitoring...</p>
+    </div>
+
+    <div class="container">
+      <header class="header">
+        <div class="header-content">
+          <h1 class="header-title">AIoT Smart Network Monitoring</h1>
+          <p class="header-subtitle">Real-time Network Performance Dashboard</p>
+        </div>
+        <div class="live-clock" id="liveClock"></div>
+      </header>
+
+      <div class="status-row">
+        <div class="status-card" id="predictiveCard">
+          <div class="status-label">Predictive Status</div>
+
+          <!-- MINI CHART -->
+          <canvas id="forecastChart" height="120"></canvas>
+
+          <!-- METRICS -->
+          <div class="ai-metrics">
+            <div>Acc: <span id="acc">-</span>%</div>
+            <div>Prec: <span id="prec">-</span>%</div>
+            <div>Rec: <span id="rec">-</span>%</div>
+            <div>F1: <span id="f1">-</span>%</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div class="status-card" id="ruleBasedStatus">
+          <div class="status-label">Rule-Based Status</div>
+          <div class="status-value" id="ruleBasedValue">-</div>
+        </div>
+        <div class="status-card" id="aiStatus">
+          <div class="status-label">AI Detection Status</div>
+          <div class="status-value" id="aiStatusValue">-</div>
+        </div>
+        <div class="status-card" id="aiScoreCard">
+          <div class="status-label">AI Anomaly Score</div>
+          <div class="status-value" id="aiScoreValue">-</div>
+        </div>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon">⚡</div>
+          <div class="metric-label">Network Delay</div>
+          <div class="metric-value" id="delayValue">-</div>
+          <div class="metric-unit">milliseconds</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">📦</div>
+          <div class="metric-label">Packet Loss</div>
+          <div class="metric-value" id="packetLossValue">-</div>
+          <div class="metric-unit">percentage</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">📡</div>
+          <div class="metric-label">RX Power</div>
+          <div class="metric-value" id="rxPowerValue">-</div>
+          <div class="metric-unit">dBm</div>
+        </div>
+      </div>
+
+      <div class="chart-section">
+        <h2 class="section-title">Real-time Network Performance</h2>
+        <div class="chart-container">
+          <canvas id="performanceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="tables-row">
+        <div class="table-section">
+          <h2 class="section-title anomaly-title">
+            <span class="anomaly-indicator" id="anomalyIndicator"></span>
+            Anomaly Detection Log
+          </h2>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Delay (ms)</th>
+                  <th>Loss (%)</th>
+                  <th>RX Power (dBm)</th>
+                </tr>
+              </thead>
+              <tbody id="anomalyTableBody">
+                <tr>
+                  <td colspan="4" class="no-data">No anomalies detected</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-section">
+          <h2 class="section-title">Recent Network Data</h2>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Delay (ms)</th>
+                  <th>Loss (%)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="recentDataBody">
+                <tr>
+                  <td colspan="4" class="no-data">Waiting for data...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="firebase-config-notice" id="configNotice">
+        <div class="notice-content">
+          <strong>⚙️ Firebase Configuration Required</strong>
+          <p>Please update your Firebase configuration in <code>script.js</code> to connect to your database.</p>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script type="module">
+      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
+      import { getDatabase, ref, onValue } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js';
+
+      window.firebaseModules = { initializeApp, getDatabase, ref, onValue };
+    </script>
+    <script type="module" src="/script.js"></script>
+    <div id="aiScoreModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close">&times;</span>
+      <h2>AI Anomaly Score Explanation</h2>
+
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>Score</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>&gt; 0</td>
+            <td>Normal</td>
+          </tr>
+          <tr>
+            <td>≈ 0</td>
+            <td>Borderline</td>
+          </tr>
+          <tr>
+            <td>&lt; 0</td>
+            <td>Starting to Deviate</td>
+          </tr>
+          <tr>
+            <td>&lt;&lt; 0</td>
+            <td>Highly Anomalous (Critical)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  </body>
+</html>
